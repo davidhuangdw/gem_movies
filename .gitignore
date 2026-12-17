@@ -1,0 +1,25 @@
+# Binaries & build artifacts
+/tmp/
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Local database
+*.db
+*.db-shm
+*.db-wal
+
+# Environment & IDE
+.env
+.env.*
+.DS_Store
+.idea/
+.vscode/
+
+# Frontend
+web/node_modules/
+web/dist/
+web/.vite/
