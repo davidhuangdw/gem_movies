@@ -13,6 +13,11 @@ func NewSQLite(dsn string, models ...any) (*gorm.DB, error) {
 	if err != nil {
 		return nil, fmt.Errorf("open sqlite %q: %w", dsn, err)
 	}
+	if sqlDB, err := gdb.DB(); err == nil {
+		// SQLite supports a single concurrent writer; keep one connection to avoid SQLITE_BUSY.
+		sqlDB.SetMaxOpenConns(1)
+	}
+	_ = gdb.Exec("PRAGMA busy_timeout = 5000;").Error
 	if len(models) > 0 {
 		if err := gdb.AutoMigrate(models...); err != nil {
 			return nil, fmt.Errorf("auto migrate: %w", err)

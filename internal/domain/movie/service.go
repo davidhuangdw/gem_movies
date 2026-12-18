@@ -5,7 +5,7 @@ import "context"
 // Service defines business operations for movies.
 type Service interface {
 	Create(ctx context.Context, req CreateMovieRequest) (*Movie, error)
-	List(ctx context.Context, mediaType string) ([]Movie, error)
+	List(ctx context.Context, f ListFilter) (PagedMovies, error)
 	GetByID(ctx context.Context, id uint) (*Movie, error)
 }
 
@@ -27,6 +27,7 @@ func (s *service) Create(ctx context.Context, req CreateMovieRequest) (*Movie, e
 		ExternalID: req.ExternalID,
 		MediaType:  mediaType,
 		Title:      req.Title,
+		PosterURL:  req.PosterURL,
 		Year:       req.Year,
 		Rating:     req.Rating,
 		Tags:       req.Tags,
@@ -37,8 +38,8 @@ func (s *service) Create(ctx context.Context, req CreateMovieRequest) (*Movie, e
 	return item, nil
 }
 
-func (s *service) List(ctx context.Context, mediaType string) ([]Movie, error) {
-	return s.repo.List(ctx, mediaType)
+func (s *service) List(ctx context.Context, f ListFilter) (PagedMovies, error) {
+	return s.repo.List(ctx, f)
 }
 
 func (s *service) GetByID(ctx context.Context, id uint) (*Movie, error) {

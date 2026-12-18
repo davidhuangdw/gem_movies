@@ -24,10 +24,11 @@ func TestParseGoldenGlobeHTML(t *testing.T) {
 		</div>
 	</div>`
 
-	items, err := ParseGoldenGlobeHTML(strings.NewReader(sample))
+	data, err := ParseAwardPage(strings.NewReader(sample))
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
+	items := data.Items
 	if len(items) != 2 {
 		t.Fatalf("expected 2 items, got %d", len(items))
 	}

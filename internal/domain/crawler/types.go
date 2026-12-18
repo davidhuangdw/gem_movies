@@ -1,28 +1,38 @@
 package crawler
 
-import "time"
-
-// TaskState represents the lifecycle state of a crawl task.
-type TaskState string
-
 const (
-	StatePending TaskState = "pending"
-	StateRunning TaskState = "running"
-	StateDone    TaskState = "done"
-	StateFailed  TaskState = "failed"
+	TaskTypeAward  = "award"
+	TaskTypeMovie  = "movie"
+	TaskTypeEnrich = "enrich"
 )
 
-// TaskInfo holds status and summary for a background crawl task.
-type TaskInfo struct {
-	ID        string    `json:"id"`
-	Target    string    `json:"target"`
-	State     TaskState `json:"state"`
-	Imported  int       `json:"imported"`
-	Error     string    `json:"error,omitempty"`
-	UpdatedAt time.Time `json:"updated_at"`
+// AwardTaskPayload holds parameters for an award crawl task.
+type AwardTaskPayload struct {
+	AwardName    string `json:"award_name"`
+	Edition      string `json:"edition,omitempty"`
+	Year         int    `json:"year,omitempty"`
+	TargetURL    string `json:"target_url"`
+	SkipExisting bool   `json:"skip_existing"`
 }
 
-// TriggerRequest is the optional payload to override the default Golden Globe URL.
-type TriggerRequest struct {
-	URL string `json:"url"`
+// MovieTaskPayload holds parameters for a single-movie detail crawl task.
+type MovieTaskPayload struct {
+	MovieID    uint   `json:"movie_id"`
+	ExternalID string `json:"external_id"`
+	Title      string `json:"title,omitempty"`
+}
+
+// TaskResult summarizes crawler task execution counts.
+type TaskResult struct {
+	Imported int `json:"imported"`
+	Skipped  int `json:"skipped"`
+}
+
+// CrawlAwardRequest configures a generic award/edition crawl task.
+type CrawlAwardRequest struct {
+	AwardName    string `json:"award_name" binding:"required"`
+	Edition      string `json:"edition"`
+	Year         int    `json:"year"`
+	URL          string `json:"url"`
+	SkipExisting *bool  `json:"skip_existing"`
 }

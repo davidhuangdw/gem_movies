@@ -1,0 +1,100 @@
+[
+  {
+    "name": "Golden Globes",
+    "country": "USA",
+    "url_template": "https://movie.douban.com/awards/golden-globes/%s/",
+    "latest_edition": "82",
+    "latest_year": 2025
+  },
+  {
+    "name": "Oscars",
+    "country": "USA",
+    "url_template": "https://movie.douban.com/awards/Oscar/%s/",
+    "latest_edition": "97",
+    "latest_year": 2025
+  },
+  {
+    "name": "Cannes",
+    "country": "France",
+    "url_template": "https://movie.douban.com/awards/cannes/%s/",
+    "latest_edition": "78",
+    "latest_year": 2025
+  },
+  {
+    "name": "Blue Dragon",
+    "country": "South Korea",
+    "url_template": "https://movie.douban.com/awards/blue-dragon/%s/",
+    "latest_edition": "46",
+    "latest_year": 2025
+  },
+  {
+    "name": "Japan Academy",
+    "country": "Japan",
+    "url_template": "https://movie.douban.com/awards/jap/%s/",
+    "latest_edition": "48",
+    "latest_year": 2025
+  },
+  {
+    "name": "BAFTA",
+    "country": "UK",
+    "url_template": "https://movie.douban.com/awards/bafta/%s/",
+    "latest_edition": "79",
+    "latest_year": 2026
+  },
+  {
+    "name": "Venice",
+    "country": "Italy",
+    "url_template": "https://movie.douban.com/awards/venice/%s/",
+    "latest_edition": "82",
+    "latest_year": 2025
+  },
+  {
+    "name": "Berlinale",
+    "country": "Germany",
+    "url_template": "https://movie.douban.com/awards/berlinale/%s/",
+    "latest_edition": "75",
+    "latest_year": 2025
+  },
+  {
+    "name": "SIFF",
+    "country": "China",
+    "url_template": "https://movie.douban.com/awards/siff/%s/",
+    "latest_edition": "27",
+    "latest_year": 2025
+  },
+  {
+    "name": "Tokyo",
+    "country": "Japan",
+    "url_template": "https://movie.douban.com/awards/tiff-jp/%s/",
+    "latest_edition": "38",
+    "latest_year": 2025
+  },
+  {
+    "name": "AFA",
+    "country": "Asia",
+    "url_template": "https://movie.douban.com/awards/afa/%s/",
+    "latest_edition": "18",
+    "latest_year": 2025
+  },
+  {
+    "name": "Emmys",
+    "country": "USA",
+    "url_template": "https://movie.douban.com/awards/emmys/%s/",
+    "latest_edition": "77",
+    "latest_year": 2025
+  },
+  {
+    "name": "Baeksang",
+    "country": "South Korea",
+    "url_template": "https://movie.douban.com/awards/100sang/%s/",
+    "latest_edition": "62",
+    "latest_year": 2026
+  },
+  {
+    "name": "TIFF",
+    "country": "Canada",
+    "url_template": "https://movie.douban.com/awards/tiff/%s/",
+    "latest_edition": "51",
+    "latest_year": 2026
+  }
+]

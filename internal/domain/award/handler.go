@@ -23,6 +23,26 @@ func (h *Handler) RegisterRoutes(rg *gin.RouterGroup) {
 	g.POST("", h.create)
 	g.GET("", h.list)
 	g.GET("/:id", h.getByID)
+	g.DELETE("/:id", h.delete)
+	g.GET("/:id/nominations", h.listNominations)
+	g.GET("/:id/editions", h.listEditions)
+}
+
+func (h *Handler) listNominations(c *gin.Context) {
+	id, ok := httpx.ParseUintParam(c, "id")
+	if !ok {
+		return
+	}
+	var year int
+	if y := c.Query("year"); y != "" {
+		year, _ = strconv.Atoi(y)
+	}
+	items, err := h.svc.ListNominations(c.Request.Context(), id, year)
+	if err != nil {
+		httpx.Fail(c, err)
+		return
+	}
+	httpx.OK(c, items)
 }
 
 func (h *Handler) create(c *gin.Context) {
@@ -48,16 +68,40 @@ func (h *Handler) list(c *gin.Context) {
 	httpx.OK(c, items)
 }
 
-func (h *Handler) getByID(c *gin.Context) {
-	id, err := strconv.ParseUint(c.Param("id"), 10, 64)
-	if err != nil {
-		httpx.BadRequest(c, err)
+func (h *Handler) listEditions(c *gin.Context) {
+	id, ok := httpx.ParseUintParam(c, "id")
+	if !ok {
 		return
 	}
-	item, err := h.svc.GetByID(c.Request.Context(), uint(id))
+	items, err := h.svc.ListEditions(c.Request.Context(), id)
+	if err != nil {
+		httpx.Fail(c, err)
+		return
+	}
+	httpx.OK(c, items)
+}
+
+func (h *Handler) getByID(c *gin.Context) {
+	id, ok := httpx.ParseUintParam(c, "id")
+	if !ok {
+		return
+	}
+	item, err := h.svc.GetByID(c.Request.Context(), id)
 	if err != nil {
 		httpx.Fail(c, err)
 		return
 	}
 	httpx.OK(c, item)
+}
+
+func (h *Handler) delete(c *gin.Context) {
+	id, ok := httpx.ParseUintParam(c, "id")
+	if !ok {
+		return
+	}
+	if err := h.svc.Delete(c.Request.Context(), id); err != nil {
+		httpx.Fail(c, err)
+		return
+	}
+	httpx.OK(c, gin.H{"deleted": id})
 }

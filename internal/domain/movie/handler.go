@@ -2,6 +2,7 @@ package movie
 
 import (
 	"strconv"
+	"strings"
 
 	"gem_movies/internal/infra/httpx"
 	"github.com/gin-gonic/gin"
@@ -40,22 +41,40 @@ func (h *Handler) create(c *gin.Context) {
 }
 
 func (h *Handler) list(c *gin.Context) {
-	mediaType := c.Query("media_type")
-	items, err := h.svc.List(c.Request.Context(), mediaType)
+	page, _ := strconv.Atoi(c.Query("page"))
+	pageSize, _ := strconv.Atoi(c.Query("page_size"))
+	year, _ := strconv.Atoi(c.Query("year"))
+	var tags []string
+	if rawTags := c.Query("tags"); rawTags != "" {
+		for _, t := range strings.Split(rawTags, ",") {
+			if trimmed := strings.TrimSpace(t); trimmed != "" {
+				tags = append(tags, trimmed)
+			}
+		}
+	}
+	res, err := h.svc.List(c.Request.Context(), ListFilter{
+		MediaType: c.Query("media_type"),
+		Year:      year,
+		Award:     c.Query("award"),
+		Tags:      tags,
+		Search:    c.Query("q"),
+		Sort:      c.Query("sort"),
+		Page:      page,
+		PageSize:  pageSize,
+	})
 	if err != nil {
 		httpx.Fail(c, err)
 		return
 	}
-	httpx.OK(c, items)
+	httpx.OK(c, res)
 }
 
 func (h *Handler) getByID(c *gin.Context) {
-	id, err := strconv.ParseUint(c.Param("id"), 10, 64)
-	if err != nil {
-		httpx.BadRequest(c, err)
+	id, ok := httpx.ParseUintParam(c, "id")
+	if !ok {
 		return
 	}
-	item, err := h.svc.GetByID(c.Request.Context(), uint(id))
+	item, err := h.svc.GetByID(c.Request.Context(), id)
 	if err != nil {
 		httpx.Fail(c, err)
 		return

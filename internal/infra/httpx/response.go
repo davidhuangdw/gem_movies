@@ -3,10 +3,21 @@ package httpx
 import (
 	"errors"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 )
+
+// ParseUintParam parses a positive uint path parameter or writes a 400 response.
+func ParseUintParam(c *gin.Context, name string) (uint, bool) {
+	id, err := strconv.ParseUint(c.Param(name), 10, 64)
+	if err != nil {
+		BadRequest(c, err)
+		return 0, false
+	}
+	return uint(id), true
+}
 
 // Envelope is the standard JSON response wrapper.
 type Envelope struct {

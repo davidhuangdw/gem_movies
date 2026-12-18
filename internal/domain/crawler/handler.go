@@ -7,7 +7,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// Handler handles HTTP endpoints for crawl tasks.
+// Handler handles HTTP endpoints that trigger Douban crawl jobs.
 type Handler struct {
 	svc Service
 }
@@ -17,25 +17,56 @@ func NewHandler(svc Service) *Handler {
 	return &Handler{svc: svc}
 }
 
-// RegisterRoutes mounts task endpoints onto the given router group.
+// RegisterRoutes mounts crawler trigger endpoints onto the given router group.
 func (h *Handler) RegisterRoutes(rg *gin.RouterGroup) {
 	g := rg.Group("/tasks")
-	g.POST("/golden-globe", h.triggerGoldenGlobe)
-	g.GET("/:id", h.getTask)
+	g.POST("/crawl", h.triggerCrawl)
+	g.POST("/sync", h.triggerSync)
+	g.POST("/enrich", h.triggerEnrich)
+	g.POST("/enrich/:movie_id", h.enrichMovie)
 }
 
-func (h *Handler) triggerGoldenGlobe(c *gin.Context) {
-	var req TriggerRequest
-	_ = c.ShouldBindJSON(&req)
-	info := h.svc.TriggerGoldenGlobe(req.URL)
-	c.JSON(http.StatusAccepted, httpx.Envelope{Data: info})
-}
-
-func (h *Handler) getTask(c *gin.Context) {
-	info, ok := h.svc.GetTask(c.Param("id"))
-	if !ok {
-		c.JSON(http.StatusNotFound, httpx.Envelope{Error: "task not found"})
+func (h *Handler) triggerCrawl(c *gin.Context) {
+	var req CrawlAwardRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		httpx.BadRequest(c, err)
 		return
 	}
-	httpx.OK(c, info)
+	t, err := h.svc.TriggerAwardCrawl(c.Request.Context(), req)
+	if err != nil {
+		httpx.Fail(c, err)
+		return
+	}
+	c.JSON(http.StatusAccepted, httpx.Envelope{Data: t})
+}
+
+func (h *Handler) triggerSync(c *gin.Context) {
+	tasks, err := h.svc.TriggerSyncMissing(c.Request.Context())
+	if err != nil {
+		httpx.Fail(c, err)
+		return
+	}
+	c.JSON(http.StatusAccepted, httpx.Envelope{Data: tasks})
+}
+
+func (h *Handler) triggerEnrich(c *gin.Context) {
+	t, err := h.svc.TriggerEnrich(c.Request.Context())
+	if err != nil {
+		httpx.Fail(c, err)
+		return
+	}
+	c.JSON(http.StatusAccepted, httpx.Envelope{Data: t})
+}
+
+func (h *Handler) enrichMovie(c *gin.Context) {
+	id, ok := httpx.ParseUintParam(c, "movie_id")
+	if !ok {
+		return
+	}
+	m, err := h.svc.EnrichMovie(c.Request.Context(), id)
+	if err != nil {
+		httpx.Fail(c, err)
+		return
+	}
+	httpx.OK(c, m)
 }

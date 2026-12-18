@@ -10,7 +10,7 @@ dev-backend:
 	air
 
 dev-frontend:
-	npm --prefix web run dev
+	yarn --cwd web dev
 
 test:
 	go test -v ./...

@@ -5,8 +5,11 @@ import "context"
 // Service defines business operations for awards.
 type Service interface {
 	Create(ctx context.Context, req CreateAwardRequest) (*Award, error)
+	Delete(ctx context.Context, id uint) error
 	List(ctx context.Context) ([]Award, error)
 	GetByID(ctx context.Context, id uint) (*Award, error)
+	ListNominations(ctx context.Context, awardID uint, year int) ([]NominationDetail, error)
+	ListEditions(ctx context.Context, awardID uint) ([]AwardEdition, error)
 }
 
 type service struct {
@@ -19,15 +22,11 @@ func NewService(repo Repository) Service {
 }
 
 func (s *service) Create(ctx context.Context, req CreateAwardRequest) (*Award, error) {
-	item := &Award{
-		Name:      req.Name,
-		Country:   req.Country,
-		SourceURL: req.SourceURL,
-	}
-	if err := s.repo.Create(ctx, item); err != nil {
-		return nil, err
-	}
-	return item, nil
+	return s.repo.EnsureByName(ctx, req.Name, req.Country, req.SourceURL)
+}
+
+func (s *service) Delete(ctx context.Context, id uint) error {
+	return s.repo.Delete(ctx, id)
 }
 
 func (s *service) List(ctx context.Context) ([]Award, error) {
@@ -36,4 +35,12 @@ func (s *service) List(ctx context.Context) ([]Award, error) {
 
 func (s *service) GetByID(ctx context.Context, id uint) (*Award, error) {
 	return s.repo.GetByID(ctx, id)
+}
+
+func (s *service) ListNominations(ctx context.Context, awardID uint, year int) ([]NominationDetail, error) {
+	return s.repo.ListNominationsByAward(ctx, awardID, year)
+}
+
+func (s *service) ListEditions(ctx context.Context, awardID uint) ([]AwardEdition, error) {
+	return s.repo.ListEditionsByAward(ctx, awardID)
 }
